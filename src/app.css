@@ -1,0 +1,75 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f6f8f7, #000000);
+  --rail: light-dark(#edf1f0, #000000);
+  --line: light-dark(#d8dfdd, #1e2525);
+  --text: light-dark(#172022, #e6ecea);
+  --muted: light-dark(#566466, #8d9b9b);
+  --accent: light-dark(#17626b, #74c5cd);
+  --on-accent: light-dark(#ffffff, #0d2225);
+  --hover: light-dark(#e1e8e6, #0f1515);
+  /* Every pair of these can be told apart, also with colour blindness. Check before changing one. */
+  --kind-video: light-dark(#20709f, #2d6fdc);
+  --kind-image: light-dark(#d64651, #f06397);
+  --kind-audio: light-dark(#642da4, #8e35a1);
+  --kind-archive: light-dark(#c28e24, #be7125);
+  --kind-app: light-dark(#3b7a2c, #56b53f);
+  --kind-document: light-dark(#3ca2e0, #3faac8);
+  --kind-other: light-dark(#8b9797, #5d6a6b);
+  --safe: light-dark(#1d7044, #6fcf97);
+  --check: light-dark(#8a5a00, #e6b455);
+  --blocked: light-dark(#b3372f, #f08a80);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  font: 14px/1.5 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; user-select: none; }
+#app { height: 100vh; }
+h1, h2, p, dl, dd { margin: 0; }
+h1 {
+  font: 600 26px/1.25 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.muted { color: var(--muted); }
+.mono { font-family: 'Cascadia Mono', Consolas, monospace; font-size: 13px; }
+.lead { max-width: 56ch; margin: 12px 0 24px; font-size: 16px; }
+.primary, .secondary { padding: 8px 18px; border-radius: 6px; font-weight: 600; white-space: nowrap; transition: background 160ms, transform 120ms var(--ease); }
+.primary:hover { background: color-mix(in oklab, var(--accent), var(--text) 14%); }
+.primary:not(:disabled):active, .secondary:not(:disabled):active { transform: scale(0.96); }
+.primary { background: var(--accent); color: var(--on-accent); }
+.secondary { box-shadow: inset 0 0 0 1px var(--line); }
+.secondary:hover { background: var(--hover); }
+button:disabled { cursor: default; opacity: 0.6; }
+input[type='checkbox'] { flex: none; width: 17px; height: 17px; margin: 0; accent-color: var(--accent); }
+.bar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}
+/* Rows of a list arrive one after another. */
+.stagger > * { animation: arrive 280ms var(--ease) backwards; animation-delay: 220ms; }
+.stagger > :nth-child(1) { animation-delay: 0ms; }
+.stagger > :nth-child(2) { animation-delay: 30ms; }
+.stagger > :nth-child(3) { animation-delay: 60ms; }
+.stagger > :nth-child(4) { animation-delay: 90ms; }
+.stagger > :nth-child(5) { animation-delay: 120ms; }
+.stagger > :nth-child(6) { animation-delay: 150ms; }
+.stagger > :nth-child(7) { animation-delay: 180ms; }
+@keyframes arrive { from { opacity: 0; transform: translateY(8px); } }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

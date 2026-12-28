@@ -1,0 +1,100 @@
+# Folders that a project can recreate.
+#
+# dirs      paths inside the project, any of them
+# markers   the project must contain one of these files ("*.ext" matches an extension)
+# inside    a file that must exist in the folder itself, to rule out namesakes
+# restore   how to get it back; the first file found wins. With `up`, the file may also
+#           sit in a parent folder of the same Git repository (workspaces)
+# outputs   the folder also holds finished builds (APK, JAR); the item is then rated "check"
+# fallback  command when no `restore` file exists; the item is then rated "check"
+
+[[rule]]
+dirs = ["node_modules"]
+markers = ["package.json"]
+up = true
+restore = [
+  { file = "package-lock.json", command = "npm ci" },
+  { file = "pnpm-lock.yaml", command = "pnpm install" },
+  { file = "yarn.lock", command = "yarn install" },
+  { file = "bun.lock", command = "bun install" },
+  { file = "bun.lockb", command = "bun install" },
+]
+fallback = "npm install"
+
+# Only caches: .next/standalone can be a deployed app with its own data.
+[[rule]]
+dirs = [".next/cache", ".next/dev", ".turbo", ".parcel-cache", ".angular/cache", ".svelte-kit"]
+markers = ["package.json"]
+restore = [{ file = "package.json", command = "npm run dev" }]
+
+[[rule]]
+dirs = ["target"]
+markers = ["Cargo.toml"]
+inside = "CACHEDIR.TAG"
+restore = [{ file = "Cargo.toml", command = "cargo build" }]
+
+[[rule]]
+dirs = ["target"]
+markers = ["pom.xml"]
+inside = "maven-status"
+outputs = true
+restore = [{ file = "pom.xml", command = "mvn package" }]
+
+[[rule]]
+dirs = [".venv", "venv", "env"]
+inside = "pyvenv.cfg"
+restore = [
+  { file = "uv.lock", command = "uv sync" },
+  { file = "poetry.lock", command = "poetry install" },
+  { file = "requirements.txt", command = "pip install -r requirements.txt" },
+]
+fallback = "python -m venv"
+
+[[rule]]
+dirs = [".gradle"]
+markers = ["build.gradle", "build.gradle.kts"]
+up = true
+restore = [
+  { file = "gradlew", command = "gradlew build" },
+  { file = "build.gradle", command = "gradle build" },
+  { file = "build.gradle.kts", command = "gradle build" },
+]
+
+[[rule]]
+dirs = ["build"]
+markers = ["build.gradle", "build.gradle.kts"]
+outputs = true
+up = true
+restore = [
+  { file = "gradlew", command = "gradlew build" },
+  { file = "build.gradle", command = "gradle build" },
+  { file = "build.gradle.kts", command = "gradle build" },
+]
+
+[[rule]]
+dirs = ["obj"]
+markers = ["*.csproj", "*.fsproj", "*.vbproj"]
+inside = "project.assets.json"
+restore = [{ file = "*.*proj", command = "dotnet build" }]
+
+[[rule]]
+dirs = ["vendor"]
+markers = ["composer.json"]
+inside = "autoload.php"
+restore = [{ file = "composer.lock", command = "composer install" }]
+fallback = "composer install"
+
+[[rule]]
+dirs = [".dart_tool"]
+markers = ["pubspec.yaml"]
+restore = [{ file = "pubspec.yaml", command = "flutter pub get" }]
+
+[[rule]]
+dirs = ["Library"]
+markers = ["ProjectSettings/ProjectVersion.txt"]
+restore = [{ file = "ProjectSettings/ProjectVersion.txt", command = "Unity" }]
+
+[[rule]]
+dirs = ["Intermediate", "DerivedDataCache"]
+markers = ["*.uproject"]
+restore = [{ file = "*.uproject", command = "Unreal Editor" }]

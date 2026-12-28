@@ -1,0 +1,75 @@
+# Files that programs make for themselves.
+#
+# paths   folders whose contents are offered, never the folder itself. They start with
+#         local (AppData\Local), roaming (AppData\Roaming) or home; "*" is any one folder
+# days    offer only entries untouched for this long
+# rating  "safe" comes back by itself, "check" may be of use to someone
+
+[[rule]]
+name = { pl = "Pliki tymczasowe", en = "Temporary files" }
+note = { pl = "Zostawione przez programy i instalatory.", en = "Left behind by programs and installers." }
+paths = ["local/Temp"]
+days = 7
+rating = "safe"
+
+[[rule]]
+name = { pl = "Cache przeglądarek", en = "Browser caches" }
+note = { pl = "Kopie stron. Hasła, ciasteczka i historia zostają.", en = "Copies of pages. Passwords, cookies and history stay." }
+paths = [
+  "local/Google/Chrome/User Data/*/Cache",
+  "local/Google/Chrome/User Data/*/Code Cache",
+  "local/Google/Chrome/User Data/*/GPUCache",
+  "local/Microsoft/Edge/User Data/*/Cache",
+  "local/Microsoft/Edge/User Data/*/Code Cache",
+  "local/Microsoft/Edge/User Data/*/GPUCache",
+  "local/BraveSoftware/Brave-Browser/User Data/*/Cache",
+  "local/BraveSoftware/Brave-Browser/User Data/*/Code Cache",
+  "local/BraveSoftware/Brave-Browser/User Data/*/GPUCache",
+  "local/Mozilla/Firefox/Profiles/*/cache2",
+]
+rating = "safe"
+
+[[rule]]
+name = { pl = "Cache aplikacji", en = "App caches" }
+note = { pl = "Discord, Slack i VS Code. Pobiorą je ponownie.", en = "Discord, Slack and VS Code. They download it again." }
+paths = [
+  "roaming/discord/Cache",
+  "roaming/discord/Code Cache",
+  "roaming/discord/GPUCache",
+  "roaming/Slack/Cache",
+  "roaming/Slack/Code Cache",
+  "roaming/Slack/GPUCache",
+  "roaming/Code/Cache",
+  "roaming/Code/Code Cache",
+  "roaming/Code/GPUCache",
+  "roaming/Code/CachedData",
+]
+rating = "safe"
+
+[[rule]]
+name = { pl = "Pobrane paczki", en = "Downloaded packages" }
+note = { pl = "Cache npm, Yarn, pip, NuGet, Cargo i Gradle. Następna instalacja pobierze je z internetu.", en = "npm, Yarn, pip, NuGet, Cargo and Gradle caches. The next install downloads them again." }
+paths = [
+  "local/npm-cache/_cacache",
+  "local/Yarn/Cache",
+  "local/pip/cache",
+  "local/NuGet/v3-cache",
+  "home/.cargo/registry/cache",
+  "home/.cargo/registry/src",
+  "home/.gradle/caches",
+]
+rating = "safe"
+
+[[rule]]
+name = { pl = "Stare logi", en = "Old logs" }
+note = { pl = "Przydają się tylko przy szukaniu przyczyny błędu.", en = "Only useful for tracking down a problem." }
+paths = ["local/npm-cache/_logs", "roaming/discord/logs", "roaming/Slack/logs", "roaming/Code/logs"]
+days = 7
+rating = "check"
+
+[[rule]]
+name = { pl = "Zrzuty po awariach", en = "Crash dumps" }
+note = { pl = "Twórcy programu mogą o nie poprosić, gdy zgłaszasz błąd.", en = "Developers may ask for these when you report a crash." }
+paths = ["local/CrashDumps", "local/Microsoft/Windows/WER/ReportArchive", "local/Microsoft/Windows/WER/ReportQueue"]
+days = 7
+rating = "check"
