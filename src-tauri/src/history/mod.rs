@@ -183,10 +183,12 @@ mod tests {
             [3 * DAY, DAY]
         );
         let result = compare(&scans, DAY, 3 * DAY).unwrap();
-        assert_eq!(result.total, 68 * MB as i64);
+        // On Linux sizes are allocated blocks, and the file system may add a few of its own.
+        let grew = |bytes: i64| (bytes - 68 * MB as i64).abs() <= 64 * 1024;
+        assert!(grew(result.total), "{}", result.total);
         assert_eq!(result.changes.len(), 1);
         assert_eq!(Path::new(&result.changes[0].path), root.join("a/b/log.bin"));
-        assert_eq!(result.changes[0].delta, 68 * MB as i64);
+        assert!(grew(result.changes[0].delta), "{}", result.changes[0].delta);
         assert!(compare(&scans, 5, DAY).is_err());
     }
 
