@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0
+## 0.1.1
 
 - Search files and folders by name, extension and size (Ctrl+F)
 - Right-click anything on the map or in a list to show it in Explorer, copy its path or move it to the bin
