@@ -7,6 +7,8 @@
   import { titlebar } from './lib/titlebar'
   import { updates } from './lib/updates.svelte'
   import MapView from './views/MapView.svelte'
+  import FreeSpace from './views/FreeSpace.svelte'
+  import Search from './views/Search.svelte'
   import Duplicates from './views/Duplicates.svelte'
   import History from './views/History.svelte'
   import Junk from './views/Junk.svelte'
@@ -14,10 +16,21 @@
   import Overview from './views/Overview.svelte'
   import Settings from './views/Settings.svelte'
 
-  const views: IconName[] = ['overview', 'map', 'projects', 'history', 'junk', 'duplicates', 'settings']
+  const views: IconName[] = ['overview', 'map', 'search', 'projects', 'history', 'junk', 'duplicates', 'settings']
   const ITEM = 48
 
-  let view = $state<IconName>('overview')
+  /** "free" opens from the overview and has no place of its own in the navigation. */
+  let view = $state<IconName | 'free'>('overview')
+  const place = $derived(view === 'free' ? 'overview' : view)
+  let search = $state<Search>()
+
+  function onkeydown(event: KeyboardEvent) {
+    if (event.key.toLowerCase() !== 'f' || !event.ctrlKey || event.altKey || event.shiftKey) return
+    event.preventDefault()
+    if (document.querySelector('dialog[open]')) return
+    view = 'search'
+    search?.focus()
+  }
 
   updates.start().catch(console.error)
 
@@ -32,11 +45,13 @@
   })
 </script>
 
+<svelte:window {onkeydown} />
+
 <div class="shell">
   <nav aria-label={t('nav')}>
-    <span class="marker" style:transform="translateY({views.indexOf(view) * ITEM}px)"></span>
+    <span class="marker" style:transform="translateY({views.indexOf(place) * ITEM}px)"></span>
     {#each views as name (name)}
-      <button aria-current={view === name ? 'page' : undefined} onclick={() => (view = name)}>
+      <button aria-current={place === name ? 'page' : undefined} onclick={() => (view = name)}>
         <Icon {name} />
         <span>{t(name)}</span>
         {#if name === 'settings' && updates.next}<i title="{t('newVersion')} {updates.next.version}"></i>{/if}
@@ -48,7 +63,11 @@
     {#key view}
       <div class={['view', view === 'map' && 'wide']} in:fly={{ y: 10, duration: prefersReducedMotion.current ? 0 : 220, easing: cubicOut }}>
         {#if view === 'overview'}
-          <Overview openMap={() => (view = 'map')} />
+          <Overview openMap={() => (view = 'map')} openFree={() => (view = 'free')} />
+        {:else if view === 'free'}
+          <FreeSpace goScan={() => (view = 'overview')} />
+        {:else if view === 'search'}
+          <Search bind:this={search} goScan={() => (view = 'overview')} openMap={() => (view = 'map')} />
         {:else if view === 'map'}
           <MapView goScan={() => (view = 'overview')} />
         {:else if view === 'projects'}

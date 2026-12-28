@@ -44,7 +44,7 @@ class Junk {
     }
   }
 
-  async remove(groups: JunkGroup[]) {
+  async remove(groups: JunkGroup[], rescan = true) {
     if (this.removing || this.#loading) return
     this.removing = true
     try {
@@ -57,7 +57,7 @@ class Junk {
     }
     await this.load()
     // The map and sizes still show the old state.
-    if (this.result.moved && scan.summary) void scan.start(scan.summary.root)
+    if (rescan && this.result.moved && scan.summary) void scan.start(scan.summary.root)
   }
 }
 

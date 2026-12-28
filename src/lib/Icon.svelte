@@ -2,6 +2,7 @@
   const paths = {
     overview: 'M12 3a9 9 0 1 0 9 9M12 3v9h9A9 9 0 0 0 12 3Z',
     map: 'M4 4h9v16H4zM13 4h7v7h-7zM13 11h7v9h-7z',
+    search: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM15.5 15.5 20 20',
     projects: 'm8 7-5 5 5 5M16 7l5 5-5 5',
     history: 'M3 17l5-6 4 4 8-9M15 6h5v5',
     junk: 'M12 3v8M7 11h10l2.5 9h-15zM7.5 16.5h9',

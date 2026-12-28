@@ -13,8 +13,9 @@
     only?: Category | null
     onopen: (path: number[]) => void
     onup: () => void
+    onmenu: (event: MouseEvent, path: number[], item: Item) => void
   }
-  let { view, hovered = $bindable(null), only = null, onopen, onup }: Props = $props()
+  let { view, hovered = $bindable(null), only = null, onopen, onup, onmenu }: Props = $props()
 
   interface Inner { item: Item; rect: Rect }
   interface Tile { item: Item; rect: Rect; inner: Inner[] }
@@ -290,6 +291,19 @@
     onopen(deep && isFolder(inner?.item) ? [...path, inner!.item.index!] : path)
   }
 
+  function menu(event: MouseEvent) {
+    event.preventDefault()
+    if (moving) return
+    move(event)
+    if (!pointer) return
+    const { tile, inner } = pointer
+    if (tile.item.index === null || tile.item.kind === 'small') return
+    const path = [...view.path, tile.item.index]
+    const deep = inner && inner.item.index !== null && inner.item.kind !== 'small'
+    onmenu(event, deep ? [...path, inner.item.index!] : path, deep ? inner.item : tile.item)
+    pointer = null
+  }
+
   let lastWheel = 0
   let turned = 0
   /** One step per turn of the wheel; touchpads send many small ones. */
@@ -323,6 +337,7 @@
     onmouseleave={leave}
     onclick={() => open(true)}
     onwheel={wheel}
+    oncontextmenu={menu}
   ></canvas>
   {#if pointer && target}
     <div

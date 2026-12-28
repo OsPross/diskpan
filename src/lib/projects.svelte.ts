@@ -67,7 +67,7 @@ class Projects {
     }
   }
 
-  async remove(items: ProjectItem[]) {
+  async remove(items: ProjectItem[], rescan = true) {
     if (this.removing) return
     this.removing = true
     try {
@@ -88,7 +88,7 @@ class Projects {
         .map((p) => ({ ...p, items: p.items.filter((i) => !done.has(i.id)) }))
         .filter((p) => p.items.length > 0)
       // The map and sizes still show the old state.
-      if (done.size && scan.summary) void scan.start(scan.summary.root)
+      if (rescan && done.size && scan.summary) void scan.start(scan.summary.root)
     } finally {
       this.removing = false
     }

@@ -1,6 +1,8 @@
 //! Scan commands and the result they keep in memory.
 
+pub mod bin;
 mod category;
+mod search;
 mod view;
 pub(crate) mod walk;
 
@@ -184,6 +186,21 @@ pub fn biggest_files(
     path: Vec<usize>,
 ) -> Result<Vec<BigFile>, String> {
     with_node(&state, scan, &path, |node, _| view::biggest(node, &path))
+}
+
+#[tauri::command(async)]
+pub fn search_files(
+    state: State<ScanState>,
+    scan: u64,
+    text: String,
+) -> Result<search::Hits, String> {
+    with_node(&state, scan, &[], |node, _| search::search(node, &text))
+}
+
+/// Full path on the disk, for the clipboard.
+#[tauri::command(async)]
+pub fn full_path(state: State<ScanState>, scan: u64, path: Vec<usize>) -> Result<String, String> {
+    with_node(&state, scan, &path, |_, full| full.to_string_lossy().into())
 }
 
 #[tauri::command(async)]

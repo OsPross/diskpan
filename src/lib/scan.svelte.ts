@@ -27,6 +27,12 @@ export interface BigFile {
   size: number
 }
 
+export interface Hits {
+  count: number
+  /** Largest first; only the first ones when there are many. */
+  shown: (BigFile & { kind: 'dir' | 'file' })[]
+}
+
 export interface Item {
   index: number | null
   name: string
@@ -60,6 +66,11 @@ class Scan {
   top = $state.raw<NodeView | null>(null)
   /** Folder open in the map. */
   view = $state.raw<NodeView | null>(null)
+  /** Position of the item the map should point at once its folder is open. */
+  focus = $state<number | null>(null)
+  /** Text in the search field; kept while another view is open. */
+  query = $state('')
+  removing = $state(false)
   #request = 0
 
   async start(path: string) {
@@ -74,10 +85,11 @@ class Scan {
         : await invoke<Summary | null>('start_scan', { path, onProgress: new Channel<Progress>(onProgress) })
       if (summary) {
         const top = await this.#load(summary.id, [])
+        const view = this.summary?.root === summary.root && this.view ? await this.#again(summary.id, top, this.view) : top
         this.#request++
         this.summary = summary
         this.top = top
-        this.view = top
+        this.view = view
       }
     } catch (error) {
       console.error(error)
@@ -100,6 +112,35 @@ class Scan {
     if (request === this.#request) this.view = view
   }
 
+  /** Opens the folder of an item and points at it. */
+  async find(path: number[]) {
+    await this.open(path.slice(0, -1))
+    this.focus = path.at(-1) ?? null
+  }
+
+  search(text: string): Promise<Hits> {
+    return sampleData ? sample().then((s) => s.sampleSearch(text)) : invoke<Hits>('search_files', { scan: this.summary?.id, text })
+  }
+
+  fullPath(path: number[]): Promise<string> {
+    return sampleData ? sample().then((s) => s.sampleNode(path).crumbs.join('\\').replace('\\\\', '\\')) : invoke<string>('full_path', { scan: this.summary?.id, path })
+  }
+
+  /** Moves one item to the bin. Resolves to a reason when it stays. */
+  async remove(path: number[]): Promise<'failed' | 'changed' | 'protected' | null> {
+    if (!this.summary || this.removing) return 'failed'
+    this.removing = true
+    try {
+      const error = sampleData
+        ? await (await sample()).sampleRemoveNode(path)
+        : await invoke<'failed' | 'changed' | 'protected' | null>('remove_node', { scan: this.summary.id, path })
+      if (!error) void this.start(this.summary.root)
+      return error
+    } finally {
+      this.removing = false
+    }
+  }
+
   /** Largest single files at any depth below a folder. */
   async biggest(path: number[]): Promise<BigFile[]> {
     if (!this.summary) return []
@@ -108,6 +149,17 @@ class Scan {
 
   reveal(path: number[]): Promise<void> {
     return sampleData ? Promise.resolve() : invoke('reveal', { scan: this.summary?.id, path })
+  }
+
+  /** The same folder in a new scan, or its nearest parent that is still there. */
+  async #again(id: number, top: NodeView, old: NodeView): Promise<NodeView> {
+    let view = top
+    for (const name of old.crumbs.slice(1)) {
+      const next = view.items.find((i) => i.kind === 'dir' && i.name === name)
+      if (!next) break
+      view = await this.#load(id, [...view.path, next.index!])
+    }
+    return view
   }
 
   async #load(scan: number, path: number[]): Promise<NodeView> {

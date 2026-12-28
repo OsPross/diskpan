@@ -7,7 +7,7 @@
   import { itemName, scan } from '../lib/scan.svelte'
   import UsageRing from '../lib/UsageRing.svelte'
 
-  let { openMap }: { openMap: () => void } = $props()
+  let { openMap, openFree }: { openMap: () => void; openFree: () => void } = $props()
 
   let disks = $state<Disk[]>([])
   let status = $state<'loading' | 'ready' | 'error'>('loading')
@@ -74,6 +74,7 @@
         <div class="actions">
           <button class="primary" onclick={() => scan.start(disk.mount)}>{t('scan')} {title(disk)}</button>
           <button class="secondary" onclick={pickFolder}>{t('scanFolder')}</button>
+          <button class="secondary" onclick={openFree}>{t('freeUp')}</button>
         </div>
       {/if}
     </div>

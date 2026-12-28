@@ -3,7 +3,7 @@ import type { Comparison, SavedScan } from './history'
 import type { JunkGroup, JunkOutcome } from './junk.svelte'
 import type { Outcome, Project, ProjectItem, Rating, Reason, Removed } from './projects.svelte'
 import type { DuplicateGroup, DuplicateOutcome, DuplicateProgress } from './duplicates.svelte'
-import { categories, type BigFile, type Category, type Item, type NodeView, type Progress, type Summary } from './scan.svelte'
+import { categories, type BigFile, type Category, type Hits, type Item, type NodeView, type Progress, type Summary } from './scan.svelte'
 
 const GB = 1024 ** 3
 interface Fake { name: string; kind: Item['kind']; size: number; children: Fake[] }
@@ -72,6 +72,31 @@ export function sampleBiggest(path: number[]): BigFile[] {
     })
   visit(path.reduce((n, i) => n.children[i], root), path, [])
   return found.sort((a, b) => b.size - a.size)
+}
+
+/** Words and extensions only; sizes are read in Rust. */
+export function sampleSearch(text: string): Hits {
+  const words = text.toLowerCase().split(/\s+/).filter((w) => !/^[<>]/.test(w))
+  const shown: Hits['shown'] = []
+  const visit = (n: Fake, at: number[], folder: string[]) =>
+    n.children.forEach((c, i) => {
+      const kind = c.kind
+      if ((kind === 'dir' || kind === 'file') && words.every((w) => c.name.toLowerCase().includes(w)))
+        shown.push({ path: [...at, i], name: c.name, folder: folder.join('\\'), kind, category: kindOf(c), size: c.size })
+      visit(c, [...at, i], [...folder, c.name])
+    })
+  visit(root, [], [])
+  return { count: shown.length, shown: shown.sort((a, b) => b.size - a.size) }
+}
+
+export async function sampleRemoveNode(path: number[]): Promise<'protected' | null> {
+  await new Promise((r) => setTimeout(r, 500))
+  if (['Windows', 'Program Files'].includes(root.children[path[0]].name)) return 'protected'
+  const parents = [root]
+  for (const i of path.slice(0, -1)) parents.push(parents.at(-1)!.children[i])
+  const [gone] = parents.at(-1)!.children.splice(path.at(-1)!, 1)
+  for (const p of parents) p.size -= gone.size
+  return null
 }
 
 const DAY = 86_400_000

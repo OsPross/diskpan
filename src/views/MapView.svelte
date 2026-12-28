@@ -1,5 +1,6 @@
 <script lang="ts">
   import { formatSize, t } from '../lib/i18n.svelte'
+  import ItemMenu from '../lib/ItemMenu.svelte'
   import { itemName, scan, type BigFile, type Category, type Item } from '../lib/scan.svelte'
   import TreeMap from '../lib/TreeMap.svelte'
 
@@ -8,7 +9,8 @@
   let hovered = $state.raw<Item | null>(null)
   let only = $state<Category | null>(null)
   let list = $state<'folder' | 'biggest'>('folder')
-  let revealFailed = $state(false)
+  let message = $state('')
+  let menu = $state<ItemMenu>()
   const view = $derived(scan.view)
   const largest = $derived(view?.items[0]?.size ?? 1)
 
@@ -31,7 +33,7 @@
 
   async function go(path: number[]) {
     hovered = null
-    revealFailed = false
+    message = ''
     only = null
     await scan.open(path).catch(console.error)
   }
@@ -39,17 +41,22 @@
   /** Opens the folder of a file and points at it. */
   async function find(file: BigFile) {
     list = 'folder'
-    await go(file.path.slice(0, -1))
-    hovered = scan.view?.items.find((i) => i.index === file.path.at(-1)) ?? null
+    only = null
+    await scan.find(file.path)
   }
+  $effect(() => {
+    if (scan.focus === null || !view) return
+    hovered = view.items.find((i) => i.index === scan.focus) ?? null
+    scan.focus = null
+  })
 
   async function reveal(path: number[]) {
-    revealFailed = false
+    message = ''
     try {
       await scan.reveal(path)
     } catch (error) {
       console.error(error)
-      revealFailed = true
+      message = t('revealError')
     }
   }
 
@@ -88,7 +95,7 @@
       <p class="muted">{t('emptyFolder')}</p>
     {:else}
       <div class="body">
-        <TreeMap {view} {only} bind:hovered onopen={go} onup={() => go(view.path.slice(0, -1))} />
+        <TreeMap {view} {only} bind:hovered onopen={go} onup={() => go(view.path.slice(0, -1))} onmenu={(e, path, item) => menu?.open(e, { path, size: item.size })} />
         <aside>
           <div class="tabs">
             <button aria-pressed={list === 'folder'} onclick={() => (list = 'folder')}>{t('inFolder')}</button>
@@ -105,6 +112,7 @@
                       title={item.kind === 'file' ? `${item.name}\n${t('reveal')}` : itemName(item)}
                       onmouseenter={() => (hovered = item)}
                       onmouseleave={() => (hovered = null)}
+                      oncontextmenu={(e) => menu?.open(e, { path: [...view.path, item.index!], size: item.size })}
                       onclick={() => (item.kind === 'dir' ? go([...view.path, item.index!]) : reveal([...view.path, item.index!]))}
                     >
                       <span class="name">{itemName(item)}</span>
@@ -122,7 +130,7 @@
               <ul class="stagger">
                 {#each biggest as file (file.path.join())}
                   <li>
-                    <button title="{file.folder}\{file.name}" onclick={() => find(file)}>
+                    <button title="{file.folder}\{file.name}" onclick={() => find(file)} oncontextmenu={(e) => menu?.open(e, file)}>
                       <span class="name">{file.name}</span>
                       <span class="size">{formatSize(file.size)}</span>
                       <span class="name muted folder">{file.folder}</span>
@@ -148,8 +156,9 @@
 
     <footer>
       <button class="link" onclick={() => reveal(view.path)}>{t('reveal')}</button>
-      <span class="muted" role="status">{revealFailed ? t('revealError') : t('mapHint')}</span>
+      <span class="muted" role="status">{message || t('mapHint')}</span>
     </footer>
+    <ItemMenu bind:this={menu} onmessage={(text) => (message = text)} />
   </div>
 {/if}
 

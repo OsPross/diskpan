@@ -67,7 +67,7 @@ class Duplicates {
     else await invoke('cancel_duplicates')
   }
 
-  async remove(ids: number[]) {
+  async remove(ids: number[], rescan = true) {
     if (this.removing) return
     this.removing = true
     try {
@@ -89,7 +89,7 @@ class Duplicates {
         .map((g) => ({ ...g, files: g.files.filter((f) => errors.get(f.id) !== null) }))
         .filter((g) => g.files.length > 1)
       // The map and sizes still show the old state.
-      if (moved && scan.summary) void scan.start(scan.summary.root)
+      if (rescan && moved && scan.summary) void scan.start(scan.summary.root)
     } finally {
       this.removing = false
     }

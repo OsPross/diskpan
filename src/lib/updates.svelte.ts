@@ -4,8 +4,9 @@ import { sampleData } from './disks'
 import { duplicates } from './duplicates.svelte'
 import { junk } from './junk.svelte'
 import { projects } from './projects.svelte'
+import { scan } from './scan.svelte'
 
-const moving = () => projects.removing || junk.removing || duplicates.removing
+const moving = () => scan.removing || projects.removing || junk.removing || duplicates.removing
 
 class Updates {
   version = $state('')
