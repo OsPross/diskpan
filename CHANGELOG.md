@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- Search files and folders by name, extension and size (Ctrl+F)
+- Right-click anything on the map or in a list to show it in Explorer, copy its path or move it to the bin
+- Free up space: say how much you need and get a suggestion, safest things first
+- The map stays in the same folder after something is moved to the bin
+
 ## 0.1.0
 
 First release, for Windows.

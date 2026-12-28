@@ -7,6 +7,8 @@ See what fills your disk, understand it, and clean it up safely. Free, open sour
 ## What it does
 
 - **Map**: every folder as a tile, coloured by kind of file. Click or use the mouse wheel to go deeper.
+- **Search**: any file by name, extension and size, such as `.mp4 >1GB`.
+- **Free up space**: say how much you need, and it suggests what to clean, safest first.
 - **Projects**: finds folders your code projects can recreate, such as `node_modules`, `target` and `.venv`, and tells you what is safe.
 - **Junk**: temporary files, caches and old logs.
 - **Duplicates**: compares contents, not names. At least one copy always stays.

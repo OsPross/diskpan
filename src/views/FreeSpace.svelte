@@ -1,7 +1,7 @@
 <script lang="ts">
   import { cubicOut } from 'svelte/easing'
   import { prefersReducedMotion, Tween } from 'svelte/motion'
-  import { SvelteSet } from 'svelte/reactivity'
+  import { SvelteMap } from 'svelte/reactivity'
   import { slide } from 'svelte/transition'
   import BinDialog from '../lib/BinDialog.svelte'
   import { duplicates, type DuplicateGroup } from '../lib/duplicates.svelte'
@@ -52,13 +52,11 @@
   const target = $derived(Math.max(0, wanted ?? 0) * GB)
   const available = $derived(offers.reduce((sum, o) => sum + o.size, 0))
 
-  const selected = new SvelteSet<string>()
-  $effect(() => {
-    const picked = pick(offers, target)
-    selected.clear()
-    for (const key of picked) selected.add(key)
-  })
-  const chosen = $derived(offers.filter((o) => selected.has(o.key)))
+  /** What the user ticked or unticked by hand. New finds must not undo it, only a new goal does. */
+  const byHand = new SvelteMap<string, boolean>()
+  const picked = $derived(pick(offers, target))
+  const isChosen = (key: string) => byHand.get(key) ?? picked.has(key)
+  const chosen = $derived(offers.filter((o) => isChosen(o.key)))
   const chosenSize = $derived(chosen.reduce((sum, o) => sum + o.size, 0))
   const loading = $derived(junk.status === 'loading' || (scan.summary !== null && projects.status === 'loading'))
 
@@ -68,9 +66,6 @@
     shown.set(chosenSize, { duration: ms(500) })
   })
 
-  function toggle(key: string) {
-    if (!selected.delete(key)) selected.add(key)
-  }
 
   async function remove() {
     const plan = chosen
@@ -120,9 +115,9 @@
   {/if}
 
   <div class="goal">
-    <label>{t('freeWanted')} <input type="number" min="1" max="99999" bind:value={wanted} /> GB</label>
+    <label>{t('freeWanted')} <input type="number" min="1" max="99999" bind:value={wanted} oninput={() => byHand.clear()} /> GB</label>
     <div class="quick">
-      {#each [5, 20, 50] as gb (gb)}<button class="secondary" aria-pressed={wanted === gb} onclick={() => (wanted = gb)}>{gb} GB</button>{/each}
+      {#each [5, 20, 50] as gb (gb)}<button class="secondary" aria-pressed={wanted === gb} onclick={() => { wanted = gb; byHand.clear() }}>{gb} GB</button>{/each}
     </div>
   </div>
   <p class="total"><strong>{formatSize(shown.current)}</strong> {t('freeChosen')}</p>
@@ -148,7 +143,7 @@
       {#each offers as offer (offer.key)}
         <li transition:slide={{ duration: ms(240) }}>
           <label>
-            <input type="checkbox" checked={selected.has(offer.key)} onchange={() => toggle(offer.key)} />
+            <input type="checkbox" checked={isChosen(offer.key)} onchange={(e) => byHand.set(offer.key, e.currentTarget.checked)} />
             <span class="name">{offer.name}</span>
             <span class="muted">{t(offer.kind)}</span>
             <span class="size">{formatSize(offer.size)}</span>
