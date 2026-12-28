@@ -42,8 +42,6 @@ npm run tauri dev
 
 To release: set the version in `package.json` and `src-tauri/Cargo.toml`, describe it in [CHANGELOG.md](CHANGELOG.md), and push a tag such as `v0.1.0`. GitHub Actions runs the tests, builds the installer and prepares a draft release.
 
-Plans are in [PLAN.md](PLAN.md) (in Polish).
-
 ## License
 
 [MIT](LICENSE)
