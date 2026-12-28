@@ -1,7 +1,6 @@
 //! Everything here works on made-up projects in temporary folders.
 
 use super::*;
-use crate::clean::read_log;
 use crate::scan::walk::{walk, Counters};
 use std::fs;
 use std::process::Command;
@@ -249,7 +248,7 @@ fn recycles_and_leaves_locked_folders_whole() {
     );
     assert!(left.exists());
     assert_eq!(count(&left), before);
-    let entries = read_log(&log);
+    let entries = crate::clean::read_log(&log);
     assert_eq!(entries.len(), 1);
     assert!(entries[0].path.ends_with(r"free\node_modules"));
 }
